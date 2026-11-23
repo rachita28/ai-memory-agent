@@ -10,7 +10,26 @@ import operator
 from typing import TypedDict, List, Annotated, Sequence
 
 from dotenv import load_dotenv
+
 load_dotenv()
+
+
+def get_config(key: str, default=None):
+    """
+    Read configuration from local environment/.env first,
+    then fall back to Streamlit Community Cloud Secrets.
+    """
+    value = os.getenv(key)
+
+    if value:
+        return value
+
+    try:
+        import streamlit as st
+        return st.secrets.get(key, default)
+    except Exception:
+        return default
+
 
 from langchain_core.messages import (
     BaseMessage,
@@ -25,6 +44,7 @@ from langgraph.graph import StateGraph, END
 from memory_system import MemorySystem
 from rag_system import RAGSystem
 
+
 # --------------------------------------------------
 # AGENT STATE
 # --------------------------------------------------
@@ -35,6 +55,7 @@ class AgentState(TypedDict):
     session_id: str
     retrieved_memories: List[str]
     retrieved_docs: List[str]
+
 
 # --------------------------------------------------
 # PATTERNS FOR EXTRACTING PERSONAL FACTS
@@ -53,6 +74,7 @@ FACT_PATTERNS = [
     r"my (email|phone|number) is (.+)",
 ]
 
+
 # --------------------------------------------------
 # MAIN AI AGENT
 # --------------------------------------------------
@@ -68,22 +90,22 @@ class AIAgent:
         self.rag = RAGSystem(self.memory)
 
         # Select LLM provider
-        provider = os.getenv("LLM_PROVIDER", "nvidia").lower()
+        provider = get_config("LLM_PROVIDER", "nvidia").lower()
 
         if provider == "nvidia":
 
-            api_key = os.getenv("NVIDIA_API_KEY")
+            api_key = get_config("NVIDIA_API_KEY")
 
             if not api_key:
                 raise ValueError(
                     "NVIDIA_API_KEY is missing. "
-                    "Please configure it in your .env file."
+                    "Add it to your local .env file or Streamlit Secrets."
                 )
 
             self.llm = ChatOpenAI(
-                model=os.getenv(
+                model=get_config(
                     "NVIDIA_MODEL",
-                    "openai/gpt-oss-20b"
+                    "nvidia/nemotron-3.5-lightning-30b-a3b"
                 ),
                 base_url="https://integrate.api.nvidia.com/v1",
                 api_key=api_key,
@@ -94,12 +116,12 @@ class AIAgent:
 
         elif provider == "groq":
 
-            api_key = os.getenv("GROQ_API_KEY")
+            api_key = get_config("GROQ_API_KEY")
 
             if not api_key:
                 raise ValueError(
                     "GROQ_API_KEY is missing. "
-                    "Please configure it in your .env file."
+                    "Add it to your local .env file or Streamlit Secrets."
                 )
 
             self.llm = ChatGroq(
