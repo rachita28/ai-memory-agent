@@ -1,0 +1,42 @@
+
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# ChromaDB and local databases
+chroma_db/
+chroma/
+*.sqlite3
+*.db
+
+# Streamlit
+.streamlit/secrets.toml
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Personal conversation memory
+short_term_memory.json
+
+# Local memory and vector database data
+memory/
+chroma_db/
