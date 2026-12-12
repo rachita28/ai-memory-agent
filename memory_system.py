@@ -18,9 +18,15 @@ SHORT_TERM_LIMIT = 20
 
 class MemorySystem:
     def __init__(self):
-        # Short-term memory: JSON file
-        self.short_term_file = "short_term_memory.json"
+    # class MemorySystem:
+    #      def __init__(self):
+            # Short-term memory: JSON file stored in a persistent data directory
+        self.data_dir = "data"
+        os.makedirs(self.data_dir, exist_ok=True)
+        self.short_term_file = os.path.join(self.data_dir, "short_term_memory.json")
 
+        # Long-term memory: ChromaDB with HuggingFace embeddings (free, no API key)
+        self.embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
         # Long-term memory: ChromaDB with HuggingFace embeddings (free, no API key)
         self.embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
